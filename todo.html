@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODOアプリ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 32px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 span {
+      color: #4f46e5;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    #new-task {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fff;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #new-task:focus {
+      border-color: #4f46e5;
+    }
+
+    #new-task::placeholder { color: #a0aec0; }
+
+    button.add-btn {
+      padding: 14px 22px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button.add-btn:hover { background: #4338ca; }
+    button.add-btn:active { transform: scale(0.97); }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      padding: 8px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      color: #64748b;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      border-color: #4f46e5;
+      color: #4f46e5;
+      background: #ede9fe;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      transition: opacity 0.2s, transform 0.2s;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-item.done {
+      opacity: 0.55;
+    }
+
+    .todo-check {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    .todo-item.done .todo-check {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+
+    .todo-check svg { display: none; }
+    .todo-item.done .todo-check svg { display: block; }
+
+    .todo-text {
+      flex: 1;
+      font-size: 1rem;
+      color: #1a1a2e;
+      word-break: break-word;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #cbd5e1;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 0;
+      color: #a0aec0;
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .clear-btn:hover { color: #ef4444; background: #fee2e2; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TODO <span>アプリ</span></h1>
+
+    <div class="input-area">
+      <input id="new-task" type="text" placeholder="タスクを入力..." maxlength="200">
+      <button class="add-btn" onclick="addTask()">追加</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all"    onclick="setFilter('all')">すべて</button>
+      <button class="filter-btn"        data-filter="active" onclick="setFilter('active')">未完了</button>
+      <button class="filter-btn"        data-filter="done"   onclick="setFilter('done')">完了済み</button>
+    </div>
+
+    <div class="todo-list" id="todo-list"></div>
+
+    <div class="footer" id="footer" style="display:none">
+      <span id="count-label"></span>
+      <button class="clear-btn" onclick="clearDone()">完了済みを削除</button>
+    </div>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let filter = 'all';
+
+    const input    = document.getElementById('new-task');
+    const list     = document.getElementById('todo-list');
+    const footer   = document.getElementById('footer');
+    const countLbl = document.getElementById('count-label');
+
+    function save() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.unshift({ id: Date.now(), text, done: false });
+      input.value = '';
+      save();
+      render();
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(t => t.id === id);
+      if (t) { t.done = !t.done; save(); render(); }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+      render();
+    }
+
+    function clearDone() {
+      tasks = tasks.filter(t => !t.done);
+      save();
+      render();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === f);
+      });
+      render();
+    }
+
+    function render() {
+      const visible = tasks.filter(t =>
+        filter === 'all'    ? true :
+        filter === 'active' ? !t.done :
+                              t.done
+      );
+
+      list.innerHTML = '';
+
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="empty">タスクがありません</div>`;
+      } else {
+        visible.forEach(t => {
+          const item = document.createElement('div');
+          item.className = 'todo-item' + (t.done ? ' done' : '');
+          item.innerHTML = `
+            <div class="todo-check" onclick="toggleTask(${t.id})">
+              <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+                <path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="todo-text">${escapeHtml(t.text)}</span>
+            <button class="delete-btn" onclick="deleteTask(${t.id})" title="削除">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      const remaining = tasks.filter(t => !t.done).length;
+      const hasDone   = tasks.some(t => t.done);
+      footer.style.display = tasks.length ? '' : 'none';
+      countLbl.textContent  = `残り ${remaining} 件`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+    render();
+  </script>
+</body>
+</html>
